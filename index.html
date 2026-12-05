@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbe8de">
+<title>Ithacare · where the odyssey meets care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #fbf1ea; --paper: #fffaf6; --ink: #26303d; --muted: #675d57; --line: #eedbcf;
+    --rose: #cf6a4f; --accent: #b5533b; --accent-strong: #973f2a; --sea: #2c6476; --olive: #56623a;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: #e0c3b3 transparent; }
+  ::selection { background: #f6c7b6; color: var(--ink); }
+  body { margin: 0; font: 16px/1.55 var(--sans); color: var(--ink); background: var(--bg); }
+  :root { --sky-ink: #26303d; --sky-em: #973f2a; --sky-mute: #4b433f; --sky-sea: #2c6476; }
+  :root[data-sky="dark"] { --sky-ink: #fdf3ec; --sky-em: #ffbfa4; --sky-mute: #eadbe6; --sky-sea: #bfe3f2; }
+  a { color: var(--accent-strong); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  .bar { position: absolute; z-index: 5; top: 0; left: 0; right: 0; max-width: 1240px; margin: 0 auto; padding: 18px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sky-ink); transition: color .6s; }
+  .brand b { font: italic 600 1.7rem/1 var(--serif); display: block; }
+  .brand span { font: italic 500 .98rem/1.2 var(--serif); color: var(--sky-mute); transition: color .6s; }
+  .bar nav { display: flex; gap: 20px; align-items: center; font-weight: 600; font-size: .92rem; }
+  .bar nav a { color: var(--sky-ink); text-decoration: none; transition: color .6s; }
+  .bar nav a.btn { color: #fff; white-space: nowrap; }
+  .bar nav a:hover { text-decoration: underline; }
+
+  .hero-copy { position: relative; padding: 26px 24px 0; text-align: center; }
+  .hero-h { margin: 0 auto; max-width: 30ch; font: italic 500 clamp(2rem, 4.2vw, 3.7rem)/1.06 var(--serif); letter-spacing: -0.015em; text-wrap: balance; color: var(--sky-ink); opacity: 0; transform: translateY(22px) scale(.97); transition: color .6s; }
+  .hero-h em { font-style: normal; color: var(--sky-em); }
+  .lede { margin: 16px auto 0; max-width: 50ch; font-size: 1.12rem; color: var(--sky-mute); text-wrap: balance; opacity: 0; transform: translateY(14px); transition: color .6s; }
+  .arrived .hero-h { opacity: 1; transform: none; transition: opacity .4s ease, transform .6s cubic-bezier(.2, 1.3, .35, 1), color .6s; }
+  .arrived .lede { opacity: 1; transform: none; transition: opacity .5s ease .1s, transform .6s cubic-bezier(.2, 1, .3, 1) .1s, color .6s; }
+  @media (min-width: 900px) {
+    .hero-copy { position: absolute; left: 0; right: 0; top: 110px; bottom: 170px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding: 0 52% 0 max(32px, calc((100% - 1240px) / 2 + 24px)); pointer-events: none; }
+    .hero-h { margin: 0; }
+    .lede { margin: 18px 0 0; }
+  }
+  @media (max-width: 899px) { .hero-copy { --sky-ink: #26303d; --sky-em: #973f2a; --sky-mute: #4b433f; } } /* on phones the words sit on the page, not the sky */
+  @media (prefers-reduced-motion: reduce) { .hero-h, .lede { opacity: 1; transform: none; } }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; transition: background .2s, transform .15s; }
+  .btn:hover { background: var(--accent-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* the odyssey: the whole first screen */
+  .map { position: relative; }
+  .stage { position: relative; height: clamp(560px, 100svh, 960px); overflow: hidden; background: #f8d9cb; }
+  .stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(251, 241, 234, 0), var(--bg)); pointer-events: none; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* below the fold: try the prototype */
+  .more { max-width: 1240px; margin: 28px auto 0; padding: 0 24px 64px; display: grid; gap: 40px 56px; }
+  @media (min-width: 900px) { .more { max-width: 820px; } }
+  .more h2 { font: 600 2rem/1.1 var(--serif); margin: 0 0 8px; }
+  .more > section > p { margin: 0 0 18px; color: var(--muted); max-width: 52ch; }
+  .styles { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .styles a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: background .2s; }
+  .styles a:hover { background: rgba(255, 250, 246, .7); }
+  .styles .sw { width: 44px; height: 44px; border-radius: 50%; }
+  .styles b { font: 600 1.4rem/1.1 var(--serif); display: block; }
+  .styles span { font-size: .9rem; color: var(--muted); }
+  .styles i { font-style: normal; font-weight: 600; color: var(--accent-strong); font-size: .9rem; }
+  .team { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .team li { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 22px; display: grid; gap: 14px; align-content: start; }
+  .team > li { position: relative; overflow: hidden; isolation: isolate; opacity: 0; transform: translateY(42px) scale(.97); transition: opacity .9s ease, transform 1.1s cubic-bezier(.2, .9, .3, 1), box-shadow .45s ease, border-color .45s ease; }
+  .team > li.in { opacity: 1; transform: none; }
+  .team > li.in.live { transition: transform .45s cubic-bezier(.2, .9, .3, 1), box-shadow .45s ease, border-color .45s ease; }
+  .team > li.in.live:hover { transform: translateY(-6px); box-shadow: 0 22px 46px rgba(120, 60, 40, .14); border-color: #e3c4b3; }
+  .team > li img { transform: scale(.82); transition: transform 1.1s cubic-bezier(.2, 1.25, .3, 1) .25s; }
+  .team > li.in img { transform: none; }
+  .team > li .cbg { opacity: 0; transition: opacity 1.6s ease .35s; }
+  .team > li.in .cbg { opacity: 1; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform 1s cubic-bezier(.2, .9, .3, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .team > li, .team > li img, .team > li .cbg, .reveal { opacity: 1; transform: none; transition: none; } }
+  .team > li > :not(canvas) { position: relative; z-index: 1; }
+  .cbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .team img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+  .team h3 { margin: 0; font: 600 1.6rem/1.1 var(--serif); }
+  .team .school { margin: 4px 0 0; font-size: .92rem; color: var(--muted); }
+  .team ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .team ul li { padding: 4px 12px; border: 0; border-radius: 999px; background: #f6e7dd; font-size: .86rem; font-weight: 600; display: block; }
+  .team > li { grid-template-rows: auto auto auto 1fr; }
+  .team .li { justify-self: start; align-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; color: var(--accent-strong); }
+  .team .li svg { width: 16px; height: 16px; }
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); display: grid; place-items: center; background: linear-gradient(180deg, #f8d9cb 0%, #fbe8de 52%, #e6e1da 62%, #bcd5da 100%); }
+  .yt-face { position: absolute; inset: 0; display: grid; place-items: center; }
+  .yt-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .yt-face .play { position: relative; transition: transform .2s; }
+  .yt-face:hover .play, .yt-face:focus-visible .play { transform: scale(1.08); }
+  .yt-alt { margin: 12px 0 0; text-align: center; font-size: .95rem; }
+  .yt-alt a { color: var(--accent); }
+  .hero-watch { display: inline-block; margin-top: 22px; pointer-events: auto; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 10px 26px rgba(181,83,59,.28); }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video .play { width: 84px; height: 84px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; box-shadow: 0 12px 32px rgba(181, 83, 59, .3); }
+  .video .play svg { width: 34px; height: 34px; color: #fff; margin-left: 4px; }
+  .video .soon { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font: italic 600 clamp(1.2rem, 2.6vw, 1.7rem)/1.1 var(--serif); color: var(--ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .bar nav a:not(.btn) { display: none; } .bar nav a.btn { min-height: 42px; padding: 0 16px; font-size: .88rem; }
+    .brand span span { display: none; }
+    .stage { height: max(520px, calc(100svh - 190px)); }
+    }
+</style>
+<noscript><style>.hero-h,.lede,.team>li,.reveal,.team>li .cbg{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Ithacare home">
+    <span><b>Ithacare</b><span>Where the odyssey meets care</span></span>
+  </a>
+  <nav aria-label="Main"><a href="#team">Team</a><a href="#demo">Demo</a><a class="btn" href="a/index.html#home">Open the prototype</a></nav>
+</header>
+
+<main id="top">
+  <section class="map" aria-label="Animation: scattered notes sail to Ithaca and join into one map">
+    <div class="stage" id="stage">
+      <canvas id="voyage" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-copy">
+      <h1 class="hero-h">Every odyssey needs <em>somewhere to come home to.</em></h1>
+      <p class="lede">Diagnosis can take years. Care is scattered. Ithacare brings it together: your story, trusted answers and families who've been there.</p>
+      <a class="hero-watch" href="#demo">&#9654; Watch the 3-minute demo</a>
+    </div>
+    <p class="sr">An animation: a small sailboat crosses the sea from a scatter of notes towards a floating island. As it passes, each note lifts off and settles into one connected map above the island, grouped into seven areas of care.</p>
+  </section>
+
+  <div class="more">
+    <section id="team" class="reveal" aria-labelledby="team-h">
+      <h2 id="team-h">The co-founders</h2>
+      <ul class="team">
+        <li data-bg="code">
+          <canvas class="cbg" aria-hidden="true"></canvas>
+          <img src="assets/delfina.jpg" alt="Delfina Poernomo" width="104" height="104" loading="lazy">
+          <div><h3>Delfina Poernomo</h3><p class="school">Computing, Imperial &amp; NTU</p></div>
+          <ul><li>2× founder (backed by Stanford)</li><li>1× exit</li><li>AI/ML</li><li>Compliance</li></ul>
+          <a class="li" href="https://www.linkedin.com/in/delfinapoernomo/" target="_blank" rel="noopener">LinkedIn<span class="sr"> profile of Delfina Poernomo (opens in a new tab)</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </li>
+        <li data-bg="med">
+          <canvas class="cbg" aria-hidden="true"></canvas>
+          <img src="assets/jeremy.jpg" alt="Jeremy Chen" width="104" height="104" loading="lazy">
+          <div><h3>Jeremy Chen</h3><p class="school">Bioengineering, Imperial &amp; NUS</p></div>
+          <ul><li>Incoming Duke-NUS medical student</li><li>Medical researcher (A*STAR, Taipei Medical University, Shanghai Jiao Tong)</li><li>4× publications</li></ul>
+          <a class="li" href="https://www.linkedin.com/in/jeremy-chen-565696280/" target="_blank" rel="noopener">LinkedIn<span class="sr"> profile of Jeremy Chen (opens in a new tab)</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </li>
+      </ul>
+    </section>
+    <section id="demo" class="reveal" aria-labelledby="demo-h">
+      <h2 id="demo-h">Demo video</h2>
+      <p>A short walk through the app: log a symptom, notify the care coordinator, and ask the knowledge graph.</p>
+      <div class="video" id="yt" data-id="R5vUEh6uakY">
+        <a class="yt-face" href="https://youtu.be/R5vUEh6uakY" target="_blank" rel="noopener" aria-label="Play the Ithacare demo video">
+          <img src="https://i.ytimg.com/vi/R5vUEh6uakY/hqdefault.jpg" alt="" loading="lazy">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+        </a>
+      </div>
+      <p class="yt-alt"><a href="https://youtu.be/R5vUEh6uakY" target="_blank" rel="noopener">Watch on YouTube<span class="sr"> (opens in a new tab)</span></a></p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* Demo video: click the poster to play in place (falls back to the YouTube link if embedding is blocked). */
+(function(){const box=document.getElementById('yt');if(!box)return;const f=box.querySelector('.yt-face');
+  f.addEventListener('click',function(e){if(location.protocol==='file:')return;e.preventDefault();
+    box.innerHTML='<iframe src="https://www.youtube.com/embed/'+box.dataset.id+'?autoplay=1&rel=0&modestbranding=1" title="Ithacare demo video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';});})();
+/* Scroll reveal: sections rise in as they arrive; the founder cards follow one after the other, then settle
+   into a calm hover. */
+(function () {
+  const els = [...document.querySelectorAll('.reveal, .team > li')];
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach((e) => e.classList.add('in', 'live')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; const el = e.target; io.unobserve(el);
+    const i = el.matches('.team > li') ? [...el.parentNode.children].indexOf(el) : 0;
+    el.style.transitionDelay = i * 170 + 'ms'; el.classList.add('in');
+    setTimeout(() => { el.style.transitionDelay = ''; el.classList.add('live'); }, 1500 + i * 170);
+  }), { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+  els.forEach((e) => io.observe(e));
+})();
+</script>
+<script>
+/* Founder card backgrounds. "code": a glyph matrix (a grid of characters that quietly mutate and fade towards
+   the bottom), ported from Magic UI's GlyphMatrix. "med": the same idea with DNA letters, plus a heartbeat trace. */
+(function () {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CFG = {
+    code: { glyphs: '01·•+*/\\<>=', rgb: [181, 83, 59], cell: 14, mut: 0.04, every: 90, fade: 0.6, ecg: false },
+    med: { glyphs: 'ATCG+·', rgb: [44, 100, 118], cell: 14, mut: 0.035, every: 110, fade: 0.55, ecg: true }
+  };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const mono = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+  const g = (u, c, w) => Math.exp(-((u - c) * (u - c)) / (2 * w * w));
+  const beat = (u) => -0.12 * g(u, 0.14, 0.03) + 0.1 * g(u, 0.27, 0.009) - 1 * g(u, 0.31, 0.007) + 0.24 * g(u, 0.35, 0.011) - 0.26 * g(u, 0.55, 0.045);
+  const items = [...document.querySelectorAll('[data-bg]')].map((li) => {
+    const cv = li.querySelector('canvas'); const c = CFG[li.dataset.bg]; const ctx = cv.getContext('2d');
+    return { li, cv, c, ctx, w: 0, h: 0, dpr: 1, cols: 0, rows: 0, ch: [], br: [], acc: 0, visible: false };
+  });
+  function size(it) {
+    const r = it.li.getBoundingClientRect(); it.dpr = Math.min(devicePixelRatio || 1, 2); it.w = r.width; it.h = r.height;
+    it.cv.width = Math.round(r.width * it.dpr); it.cv.height = Math.round(r.height * it.dpr);
+    it.cols = Math.ceil(it.w / it.c.cell); it.rows = Math.ceil(it.h / it.c.cell); const n = it.cols * it.rows;
+    it.ch = Array.from({ length: n }, () => it.c.glyphs[Math.floor(Math.random() * it.c.glyphs.length)]); it.br = new Array(n).fill(0);
+  }
+  function draw(it, t) {
+    const { ctx, c, w, h } = it; ctx.setTransform(it.dpr, 0, 0, it.dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    ctx.font = '12px ' + mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let y = 0; y < it.rows; y++) {
+      const fy = 1 - c.fade * Math.pow(y / it.rows, 1.1);
+      for (let x = 0; x < it.cols; x++) {
+        const i = y * it.cols + x; const a = (0.13 + it.br[i] * 0.2) * fy; if (a < 0.01) continue;
+        ctx.fillStyle = 'rgba(' + c.rgb + ',' + a.toFixed(3) + ')'; ctx.fillText(it.ch[i], x * c.cell + c.cell / 2, y * c.cell + c.cell / 2);
+      }
+    }
+    if (c.ecg) { // heartbeat: a bright head drawing the trace, with a tail that fades out behind it
+      const period = Math.max(150, w * 0.5), base = h * 0.3, amp = Math.min(34, h * 0.12), tail = w * 0.7, hx = (t * 110) % (w + tail);
+      ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let x = 0; x < w; x += 3) {
+        const k = 1 - (hx - x) / tail; if (x > hx || k <= 0) continue;
+        const y0 = base + beat(((x + 0) % period) / period) * amp * 2.1, y1 = base + beat(((x + 3) % period) / period) * amp * 2.1;
+        ctx.strokeStyle = 'rgba(' + c.rgb + ',' + (k * k * 0.62).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + 3, y1); ctx.stroke();
+      }
+      if (hx < w) { const yy = base + beat((hx % period) / period) * amp * 2.1; ctx.fillStyle = 'rgba(' + c.rgb + ',.9)'; ctx.beginPath(); ctx.arc(hx, yy, 3, 0, 6.3); ctx.fill(); }
+    }
+  }
+  function mutate(it, dt) {
+    it.acc += dt * 1000; const n = it.ch.length;
+    while (it.acc >= it.c.every) { it.acc -= it.c.every; for (let k = 0, m = Math.ceil(n * it.c.mut); k < m; k++) { const i = (Math.random() * n) | 0; it.ch[i] = it.c.glyphs[(Math.random() * it.c.glyphs.length) | 0]; it.br[i] = 1; } }
+    for (let i = 0; i < n; i++) if (it.br[i] > 0) it.br[i] = Math.max(0, it.br[i] - dt * 1.4);
+  }
+  let last = null, clock = 0, running = false;
+  function loop(now) {
+    if (!running) return; const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05); last = now; clock += dt;
+    let any = false; items.forEach((it) => { if (it.visible) { any = true; mutate(it, dt); draw(it, clock); } });
+    if (any) requestAnimationFrame(loop); else running = false;
+  }
+  function kick() { if (running || reduced || document.hidden) return; running = true; last = null; requestAnimationFrame(loop); }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((x) => x.li === e.target); it.visible = e.isIntersecting; if (e.isIntersecting) kick(); }));
+  const ro = new ResizeObserver((es) => es.forEach((e) => { const it = items.find((x) => x.li === e.target); size(it); draw(it, clock + 2); }));
+  items.forEach((it) => { size(it); draw(it, 2); io.observe(it.li); ro.observe(it.li); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+})();
+</script>
+<script>
+/* The voyage. A small clay boat sails from the scattered odyssey to Ithaca. As it passes, each loose piece
+   (a letter, a referral, a worry) lifts off and settles into one knowledge graph above the island:
+   a centre, seven areas, and the facts around them. Then the pieces drift loose for the next family.
+   Everything is a pure function of the cycle clock, so it stays smooth and never drifts out of step. */
+(function () {
+  const stage = document.getElementById('stage'); const cv = document.getElementById('voyage'); const ctx = cv.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const AREAS = [['Body', '#c4603f'], ['Tests', '#2c6476'], ['Diagnoses', '#8a4f6d'], ['Treatments', '#56623a'], ['Trials', '#4f5f9a'], ['Care', '#a8742a'], ['Daily life', '#b85c78']];
+  const ROSE = [207, 106, 79];
+  const WORDS = ['GP letter, March', 'referral: not booked', 'who do I call?', 'EEG?', 'new medicine', 'school form', 'sleep, again', 'trial visit'];
+  let arrived = false;
+  const SAIL0 = 0.4, SAIL1 = 7.0, REL = 999, FLY = 1.7, HOLD = SAIL1 + 3.4; // one voyage, then it rests at home
+
+  /* The sky travels from morning to night as the boat sails, and the stars are out by the time it reaches home.
+     (Add ?time=13 to the address to freeze it at any hour.) */
+  const KEYS = [
+    { h: 0, top: '#0d1730', mid: '#18274a', hor: '#2f3b66', seaT: '#1b2a4d', seaB: '#0a1530', glow: [170, 190, 255], tint: [18, 28, 70, 0.5], star: 1 },
+    { h: 4.5, top: '#1b2750', mid: '#46497c', hor: '#a97a92', seaT: '#4a5b88', seaB: '#18244a', glow: [255, 190, 170], tint: [40, 40, 90, 0.35], star: 0.55 },
+    { h: 6.2, top: '#7f9cc9', mid: '#f0b6a0', hor: '#fdd9ae', seaT: '#ecbea6', seaB: '#8ea7c2', glow: [255, 214, 160], tint: [255, 170, 140, 0.12], star: 0 },
+    { h: 8.5, top: '#82bfe8', mid: '#c3e0f1', hor: '#fde8d2', seaT: '#cde4e8', seaB: '#9cc5d6', glow: [255, 240, 210], tint: [255, 255, 255, 0], star: 0 },
+    { h: 12, top: '#58a9e3', mid: '#a6d3f1', hor: '#e1f0fa', seaT: '#b5dbeb', seaB: '#6db0cf', glow: [255, 252, 235], tint: [255, 255, 255, 0], star: 0 },
+    { h: 16, top: '#74b2e1', mid: '#bcdbef', hor: '#fbe8cd', seaT: '#c3dfe6', seaB: '#7eb5cb', glow: [255, 238, 200], tint: [255, 240, 220, 0.03], star: 0 },
+    { h: 18, top: '#6a8cc2', mid: '#f0b48c', hor: '#fbd196', seaT: '#eabd9e', seaB: '#8aa5bd', glow: [255, 200, 140], tint: [255, 150, 110, 0.14], star: 0 },
+    { h: 19.6, top: '#3a3877', mid: '#b05f89', hor: '#f59877', seaT: '#b36f95', seaB: '#3b4577', glow: [255, 170, 150], tint: [110, 60, 130, 0.28], star: 0.2 },
+    { h: 21.3, top: '#111e40', mid: '#24335c', hor: '#474c7a', seaT: '#26365d', seaB: '#101c3a', glow: [180, 195, 255], tint: [18, 28, 70, 0.48], star: 0.9 },
+    { h: 24, top: '#0d1730', mid: '#18274a', hor: '#2f3b66', seaT: '#1b2a4d', seaB: '#0a1530', glow: [170, 190, 255], tint: [18, 28, 70, 0.5], star: 1 }
+  ];
+  const sky = {}; let tintKey = '';
+  const FIXED = parseFloat(new URLSearchParams(location.search).get('time')); let curTc = 0;
+  const hourAt = (tc) => (!isNaN(FIXED) ? ((FIXED % 24) + 24) % 24 : lerp(9, 22.4, easeS(clamp(tc / HOLD))));
+  const mx = (a, b) => a.map((v, j) => Math.round(lerp(v, b[j], sky.d)));
+  function setSky(h) {
+    let i = 0; while (i < KEYS.length - 2 && h >= KEYS[i + 1].h) i++;
+    const a = KEYS[i], b = KEYS[i + 1]; const k = clamp((h - a.h) / (b.h - a.h));
+    const mixc = (x, y) => { const p = hex(x), q = hex(y); return p.map((v, j) => Math.round(lerp(v, q[j], k))); };
+    const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+    sky.h = h; sky.top = css(mixc(a.top, b.top)); sky.mid = css(mixc(a.mid, b.mid)); sky.hor = css(mixc(a.hor, b.hor));
+    sky.seaT = css(mixc(a.seaT, b.seaT)); sky.seaB = css(mixc(a.seaB, b.seaB));
+    sky.glow = a.glow.map((v, j) => Math.round(lerp(v, b.glow[j], k))); sky.tint = a.tint.map((v, j) => lerp(v, b.tint[j], k)); sky.star = lerp(a.star, b.star, k);
+    const m = mixc(a.mid, b.mid); const lum = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
+    sky.d = clamp((0.58 - lum) / 0.2); const dk = sky.d > 0.5 ? 'dark' : 'light';
+    if (document.documentElement.dataset.sky !== dk) document.documentElement.dataset.sky = dk;
+    const key = [Math.round(sky.tint[0] / 10), Math.round(sky.tint[1] / 10), Math.round(sky.tint[2] / 10), Math.round(sky.tint[3] / 0.04)].join();
+    if (key !== tintKey && boatBase) { tintKey = key; retint(); }
+  }
+  function tinted(base, tn) {
+    if (tn[3] < 0.01) return base; const c = document.createElement('canvas'); c.width = base.c.width; c.height = base.c.height; const g = c.getContext('2d');
+    g.drawImage(base.c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${tn[0] | 0},${tn[1] | 0},${tn[2] | 0},${tn[3]})`; g.fillRect(0, 0, c.width, c.height);
+    return Object.assign({}, base, { c });
+  }
+  function retint() { boatImg = tinted(boatBase, sky.tint); islandImg = tinted(islandBase, sky.tint); }
+  const lighten = (c, k) => c.map((v) => Math.round(lerp(v, 255, k)));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lerp = (a, b, k) => a + (b - a) * k; const clamp = (v) => Math.max(0, Math.min(1, v));
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const easeS = (k) => -(Math.cos(Math.PI * k) - 1) / 2;
+  let rnd = 7; const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+
+  let W, H, dpr, L, N = [], chaosLinks = [], treeLinks = [], boatImg, islandImg, boatBase, islandBase, stars = [];
+
+  function layout() {
+    const m = W < 640; const seaY = H * (m ? 0.8 : 0.8); const top = m ? 104 : 120;
+    const iw = m ? W * 0.5 : Math.min(W * 0.2, 330); const ix = W * (m ? 0.72 : 0.8); const itop = seaY - iw * 0.62;
+    const feat = itop - iw * 0.27; // top of the hills and the house
+    const R = Math.min(m ? W * 0.27 : H * 0.3, (feat - top) / 2.35);
+    const gy = feat - 14 - R * 1.15; const gx = m ? W * 0.55 : ix - iw * 0.05;
+    return { m, top, seaY, iw, ix, itop, gx, gy, R, bx0: W * 0.05, bx1: ix - iw * 0.66, bs: m ? 0.8 : 1.15 };
+  }
+  const boatX = (tc) => lerp(L.bx0, L.bx1, easeS(clamp((tc - SAIL0) / (SAIL1 - SAIL0))));
+
+  function build() {
+    rnd = 7; N = []; chaosLinks = []; treeLinks = [];
+    const total = 1 + 7 + 28; const xr = L.m ? 0.4 : 0.6; const y0 = L.top + 14, y1 = L.seaY - (L.m ? 60 : 50);
+    for (let i = 0; i < total; i++) N.push({ cx: W * (0.03 + rand() * (xr - 0.03)), cy: y0 + rand() * (y1 - y0), ph: rand() * 6.28, ph2: rand() * 6.28 });
+    N.sort((a, b) => a.cx - b.cx);
+    // slots: the first piece reached becomes the centre, the next seven the areas, the rest the facts
+    N.forEach((n, i) => {
+      if (i === 0) { n.kind = 'c'; n.tx = L.gx; n.ty = L.gy; n.col = [38, 48, 61]; n.r = 11; return; }
+      if (i <= 7) { const a = -Math.PI / 2 + (i - 1) * 2 * Math.PI / 7; n.kind = 'h'; n.area = i - 1; n.ang = a; n.tx = L.gx + Math.cos(a) * L.R * 0.5; n.ty = L.gy + Math.sin(a) * L.R * 0.5; n.col = hex(AREAS[i - 1][1]); n.r = 8; treeLinks.push([0, i, 1]); return; }
+      const k = i - 8; const h = 1 + (k % 7); const j = Math.floor(k / 7); const hub = N[h]; const a = hub.ang + (j - 1.5) * 0.46; const d = L.R * (0.4 + (j % 2) * 0.1);
+      n.kind = 'f'; n.tx = hub.tx + Math.cos(a) * d; n.ty = hub.ty + Math.sin(a) * d; n.col = hub.col; n.r = 4.6; n.h = h; (hub.fi = hub.fi || []).push(i); treeLinks.push([h, i, 0.7]);
+    });
+    for (let h = 0; h < 7; h++) treeLinks.push([8 + h + 7 * 3, 8 + ((h + 1) % 7), 0.2]); // a few ties between neighbouring areas
+    // the tangle: each piece tied to its two nearest neighbours
+    N.forEach((n, i) => { N.map((o, j) => [j, (o.cx - n.cx) ** 2 + (o.cy - n.cy) ** 2]).filter((x) => x[0] !== i).sort((a, b) => a[1] - b[1]).slice(0, 2).forEach(([j]) => { if (i < j) chaosLinks.push([i, j]); }); });
+    // a few notes carry a short phrase, spaced so they never touch
+    const placed = []; let w = 0; const cap = L.m ? 4 : WORDS.length;
+    N.forEach((n) => { if (w < cap && (!L.m || n.cx < W * 0.26) && placed.every((q) => Math.abs(q.cx - n.cx) > (L.m ? 120 : 150) || Math.abs(q.cy - n.cy) > 36)) { n.word = WORDS[w++]; placed.push(n); } });
+    // when the boat reaches each piece
+    N.forEach((n, i) => {
+      const target = n.cx - W * 0.03; let t = SAIL1 - 0.4 + (i % 5) * 0.08;
+      for (let s = 0; s <= 240; s++) { const tc = SAIL0 + (SAIL1 - SAIL0) * s / 240; if (boatX(tc) >= target) { t = tc; break; } }
+      n.trig = t; n.rel = REL + (i / N.length) * 0.9;
+    });
+  }
+
+  function makeBoat() {
+    const s = 64 * L.bs; const c = document.createElement('canvas'); c.width = Math.ceil(s * 1.5 * dpr); c.height = Math.ceil(s * 1.5 * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(s * 0.75, s * 1.12);
+    // hull: orange band over a white keel, soft clay shading
+    g.beginPath(); g.moveTo(-s * 0.62, -s * 0.12); g.quadraticCurveTo(0, -s * 0.06, s * 0.66, -s * 0.2); g.quadraticCurveTo(s * 0.5, s * 0.2, 0, s * 0.22); g.quadraticCurveTo(-s * 0.48, s * 0.2, -s * 0.62, -s * 0.12); g.closePath();
+    let gr = g.createLinearGradient(0, -s * 0.2, 0, s * 0.22); gr.addColorStop(0, '#f0935a'); gr.addColorStop(0.45, '#d96b34'); gr.addColorStop(0.46, '#fbf3ec'); gr.addColorStop(1, '#e2d3c8'); g.fillStyle = gr; g.fill();
+    g.beginPath(); g.ellipse(0, -s * 0.12, s * 0.5, s * 0.05, -0.05, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
+    // mast and its white bead
+    g.fillStyle = '#d96b34'; g.beginPath(); g.roundRect(-s * 0.03, -s * 1.02, s * 0.055, s * 0.92, s * 0.03); g.fill();
+    g.beginPath(); g.arc(0, -s * 1.05, s * 0.055, 0, Math.PI * 2); g.fillStyle = '#fffaf6'; g.fill();
+    // sails
+    const sail = (pts, a, b) => { g.beginPath(); g.moveTo(...pts[0]); g.quadraticCurveTo(...pts[1], ...pts[2]); g.lineTo(...pts[3]); g.closePath(); const xs = pts.map((q) => q[0]); const sg = g.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0); sg.addColorStop(0, a); sg.addColorStop(1, b); g.fillStyle = sg; g.fill(); };
+    sail([[s * 0.05, -s * 0.95], [s * 0.42, -s * 0.5], [s * 0.5, -s * 0.2], [s * 0.05, -s * 0.2]], '#fffdfb', '#efe2d8');
+    sail([[-s * 0.06, -s * 0.85], [-s * 0.3, -s * 0.45], [-s * 0.42, -s * 0.22], [-s * 0.06, -s * 0.22]], '#f3e6dc', '#fffdfb');
+    g.strokeStyle = '#d96b34'; g.lineWidth = s * 0.028; g.lineCap = 'round'; g.beginPath(); g.moveTo(s * 0.05, -s * 0.2); g.lineTo(s * 0.5, -s * 0.2); g.stroke();
+    return { c, s };
+  }
+
+  function makeIsland() {
+    const iw = L.iw; const h = L.seaY - L.itop + iw * 0.1; const c = document.createElement('canvas'); c.width = Math.ceil(iw * 1.2 * dpr); c.height = Math.ceil((h + iw * 0.5) * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr); const ox = iw * 0.6, oy = iw * 0.42; g.translate(ox, oy);
+    const blob = (x, y, rx, ry, c1, c2) => { const gr = g.createRadialGradient(x - rx * 0.35, y - ry * 0.45, 1, x, y, Math.max(rx, ry) * 1.1); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+    // rock underside: layered clay lumps narrowing to a point
+    const rock = [[0, 0.1, 0.5, 0.14], [-0.04, 0.2, 0.42, 0.13], [0.03, 0.3, 0.32, 0.12], [-0.02, 0.4, 0.22, 0.1], [0.02, 0.49, 0.12, 0.08]];
+    rock.forEach(([x, y, rx, ry], k) => blob(x * iw, y * iw, rx * iw, ry * iw, k % 2 ? '#a5765f' : '#9a6b58', k % 2 ? '#6f4b40' : '#634238'));
+    [[-0.3, 0.16], [0.24, 0.26], [-0.12, 0.36]].forEach(([x, y]) => blob(x * iw, y * iw, 0.07 * iw, 0.035 * iw, '#b7d494', '#86ad66'));
+    // grassy top with drips over the edge
+    blob(0, 0, iw * 0.52, iw * 0.15, '#c7e1a4', '#8fb873');
+    [-0.4, -0.22, -0.02, 0.17, 0.36].forEach((x, k) => { g.fillStyle = '#93bb76'; g.beginPath(); g.roundRect(x * iw - iw * 0.03, iw * 0.05, iw * 0.06, iw * (0.07 + (k % 2) * 0.04), iw * 0.03); g.fill(); });
+    blob(0, -iw * 0.015, iw * 0.47, iw * 0.11, '#d3e8b4', '#a3c886');
+    // two soft hills
+    const hill = (x, w, hgt) => { g.beginPath(); g.moveTo(x - w, -iw * 0.02); g.quadraticCurveTo(x - w * 0.25, -hgt * 1.15, x, -hgt); g.quadraticCurveTo(x + w * 0.25, -hgt * 1.15, x + w, -iw * 0.02); g.closePath(); const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, '#dca07a'); gr.addColorStop(1, '#b77352'); g.fillStyle = gr; g.fill(); blob(x, -hgt + iw * 0.01, w * 0.32, iw * 0.035, '#d3e8b4', '#9cc37d'); };
+    hill(-iw * 0.2, iw * 0.17, iw * 0.24); hill(iw * 0.06, iw * 0.13, iw * 0.17);
+    // trees
+    [[-0.38, -0.05, 0.05], [0.3, -0.06, 0.055], [0.4, -0.02, 0.04], [-0.05, -0.04, 0.035]].forEach(([x, y, r]) => { g.fillStyle = '#9a6b58'; g.fillRect(x * iw - 1.5, y * iw, 3, r * iw); blob(x * iw, y * iw, r * iw, r * iw, '#b9da97', '#6f9e58'); });
+    // home: a small white house with a rose roof
+    const hx = iw * 0.24, hy = -iw * 0.02, hs = iw * 0.065;
+    g.fillStyle = '#fffaf6'; g.beginPath(); g.roundRect(hx - hs, hy - hs * 1.1, hs * 2, hs * 1.1, 3); g.fill();
+    g.fillStyle = '#cf6a4f'; g.beginPath(); g.moveTo(hx - hs * 1.25, hy - hs * 1.05); g.lineTo(hx, hy - hs * 2.05); g.lineTo(hx + hs * 1.25, hy - hs * 1.05); g.closePath(); g.fill();
+    g.fillStyle = '#f0c48f'; g.beginPath(); g.roundRect(hx - hs * 0.25, hy - hs * 0.7, hs * 0.5, hs * 0.7, 2); g.fill();
+    return { c, ox, oy };
+  }
+
+  function resize() {
+    const r = stage.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    L = layout(); build(); boatBase = makeBoat(); islandBase = makeIsland(); tintKey = ''; setSky(hourAt(curTc)); retint();
+    stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: rand() * W, y: rand() * L.seaY * 0.94, r: 0.5 + rand() * 1.3, ph: rand() * 6.28, sp: 0.6 + rand() * 1.4 }));
+  }
+
+  function progress(n, tc) {
+    if (tc >= n.rel) return 1 - ease(clamp((tc - n.rel) / 2.2));
+    return ease(clamp((tc - n.trig) / FLY));
+  }
+  function pos(n, p, t) {
+    const dx = Math.sin(t * 0.35 + n.ph) * 7, dy = Math.cos(t * 0.3 + n.ph2) * 6;
+    const sx = n.cx + dx, sy = n.cy + dy;
+    const ex = n.tx + Math.sin(t * 0.8 + n.ph) * 1.4, ey = n.ty + Math.cos(t * 0.7 + n.ph2) * 1.4;
+    const mx = (sx + ex) / 2, my = Math.min(sy, ey) - H * 0.12; const u = 1 - p;
+    return [u * u * sx + 2 * u * p * mx + p * p * ex, u * u * sy + 2 * u * p * my + p * p * ey];
+  }
+
+  function frame(t) {
+    const tc = reduced ? 14 : Math.min(t, HOLD); curTc = tc; setSky(hourAt(tc));
+    if (!arrived && tc >= SAIL1 + 0.4) { arrived = true; document.body.classList.add('arrived'); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // sky, stars, and the sun or moon on its arc
+    const sg = ctx.createLinearGradient(0, 0, 0, L.seaY); sg.addColorStop(0, sky.top); sg.addColorStop(0.6, sky.mid); sg.addColorStop(1, sky.hor); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, L.seaY + 2);
+    if (sky.star > 0.02) stars.forEach((q) => { ctx.fillStyle = `rgba(255,250,240,${(sky.star * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * q.sp + q.ph)))).toFixed(3)})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.3); ctx.fill(); });
+    const arc = (u) => [lerp(W * 0.1, W * 0.9, u), L.seaY - Math.sin(Math.PI * u) * L.seaY * 0.6 + 8];
+    const gl = sky.glow; const dayU = (sky.h - 6) / 12, nightV = sky.h >= 18 ? (sky.h - 18) / 12 : (sky.h + 6) / 12;
+    if (dayU > -0.05 && dayU < 1.05) { const [x, y] = arc(dayU); const rg = ctx.createRadialGradient(x, y, 0, x, y, Math.min(W, H) * 0.42); rg.addColorStop(0, `rgba(${gl},.6)`); rg.addColorStop(1, `rgba(${gl},0)`); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, L.seaY + 2); ctx.fillStyle = `rgba(255,${Math.round(lerp(236, 250, 0.5))},${Math.round(lerp(190, 235, 0.5))},.95)`; ctx.beginPath(); ctx.arc(x, y, L.m ? 22 : 30, 0, 6.3); ctx.fill(); }
+    if (nightV > -0.05 && nightV < 1.05 && sky.star > 0.12) { const x = L.m ? W * 0.09 : W * (0.4 + 0.2 * nightV), y = L.m ? L.top - 6 : L.seaY * (0.62 - 0.4 * Math.sin(Math.PI * nightV)); const al = Math.min(1, sky.star * 1.5); const rg = ctx.createRadialGradient(x, y, 0, x, y, Math.min(W, H) * 0.3); rg.addColorStop(0, `rgba(190,205,255,${0.34 * al})`); rg.addColorStop(1, 'rgba(190,205,255,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, L.seaY + 2); ctx.fillStyle = `rgba(246,242,232,${al})`; ctx.beginPath(); ctx.arc(x, y, L.m ? 16 : 22, 0, 6.3); ctx.fill(); ctx.fillStyle = `rgba(150,150,160,${0.14 * al})`; [[-5, -4, 4], [4, 5, 3], [5, -6, 2.4]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx * (L.m ? .75 : 1), y + dy * (L.m ? .75 : 1), r, 0, 6.3); ctx.fill(); }); }
+    // a warm glow behind home
+    { const gx = L.ix, gy = L.itop - L.iw * 0.1; const rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, L.iw * 1.5); rg.addColorStop(0, `rgba(${gl},${lerp(0.4, 0.2, sky.d).toFixed(3)})`); rg.addColorStop(1, `rgba(${gl},0)`); ctx.fillStyle = rg; ctx.fillRect(gx - L.iw * 1.6, gy - L.iw * 1.6, L.iw * 3.2, L.iw * 3.2); }
+    // island, gently floating
+    const fy = Math.sin(t * 0.6) * 3; ctx.drawImage(islandImg.c, L.ix - islandImg.ox, L.itop - islandImg.oy + fy, islandImg.c.width / dpr, islandImg.c.height / dpr);
+    // the island's name, set in the middle of the rock
+    { const fs = Math.round(L.iw * (L.m ? 0.17 : 0.16)); ctx.font = `italic 600 ${fs}px 'Cormorant Garamond', Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tx = L.ix, ty = L.itop + L.iw * 0.25 + fy; ctx.fillStyle = 'rgba(60,32,26,.35)'; ctx.fillText('Ithaca', tx, ty + 1.5); ctx.fillStyle = 'rgba(255,246,238,.96)'; ctx.fillText('Ithaca', tx, ty); }
+    // waterfall from the island's edge into the sea
+    const wx = L.ix + L.iw * 0.42, wy = L.itop + L.iw * 0.04 + fy;
+    const wg = ctx.createLinearGradient(0, wy, 0, L.seaY); wg.addColorStop(0, 'rgba(127,179,196,.9)'); wg.addColorStop(1, 'rgba(127,179,196,.15)');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.roundRect(wx - 5, wy, 10, L.seaY - wy + 4, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.setLineDash([6, 12]); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.moveTo(wx, wy + 4); ctx.lineTo(wx, L.seaY); ctx.stroke(); ctx.setLineDash([]);
+
+    const ps = N.map((n) => progress(n, tc)); const xy = N.map((n, i) => pos(n, ps[i], t));
+    // the tangle loosens as pieces leave it
+    ctx.lineWidth = 1;
+    chaosLinks.forEach(([a, b]) => { const al = (1 - ps[a]) * (1 - ps[b]) * 0.4; if (al < 0.02) return; ctx.strokeStyle = `rgba(${mx(ROSE, [255, 170, 150])},${al})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); });
+    // the graph joins up as both ends arrive
+    treeLinks.forEach(([a, b, w]) => { const al = Math.min(ps[a], ps[b]) ** 2 * (0.25 + 0.4 * w); if (al < 0.02) return; ctx.strokeStyle = `rgba(${lighten(N[b].col, 0.38 * sky.d)},${al})`; ctx.lineWidth = 0.8 + w * 1.2; ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); });
+    // arrival: one slow ring from the centre
+    const ar = clamp((tc - SAIL1 - 0.6) / 2.6); if (ar > 0 && ar < 1) { ctx.strokeStyle = `rgba(${mx([44, 100, 118], [190, 215, 255])},${(1 - ar) * 0.4})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(L.gx, L.gy, L.R * (0.2 + ar * 0.95), 0, Math.PI * 2); ctx.stroke(); }
+
+    // boat
+    const bx = boatX(tc); const bob = Math.sin(t * 1.9) * 2.5; const by = L.seaY + 6 + bob; const ba = reduced ? 1 : clamp(tc / 0.8) * (1 - clamp((tc - REL - 0.4) / 1));
+    // threads from the mast to pieces in flight: the boat gathers them
+    const mast = [bx, by - boatImg.s * 1.0];
+    N.forEach((n, i) => { const p = ps[i]; if (p <= 0 || p >= 1 || tc >= n.rel) return; ctx.strokeStyle = `rgba(${mx([181, 83, 59], [255, 190, 160])},${Math.sin(Math.PI * p) * 0.4 * ba})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...mast); ctx.lineTo(...xy[i]); ctx.stroke(); });
+
+    // pieces: loose dots while scattered, coloured nodes once they join the map
+    N.forEach((n, i) => {
+      const p = ps[i]; const base = n.kind === 'c' ? mx(n.col, [255, 244, 236]) : lighten(n.col, 0.38 * sky.d); const from = mx(ROSE, [255, 176, 152]); const col = base.map((c, k) => Math.round(lerp(from[k], c, p))); const r = lerp(3.6, n.r, p); const [x, y] = xy[i];
+      ctx.fillStyle = `rgba(${col},${lerp(0.8, 1, p)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      if (n.kind === 'c' && p > 0.3) { ctx.strokeStyle = `rgba(${mx([38, 48, 61], [255, 244, 236])},${p * 0.4})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, Math.PI * 2); ctx.stroke(); }
+    });
+    // scattered phrases: a calm serif italic with a soft halo so lines never cut through them
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+    ctx.font = `italic 500 ${L.m ? 15 : 18}px 'Cormorant Garamond', Georgia, serif`;
+    N.forEach((n, i) => { if (!n.word) return; const al = clamp((0.25 - ps[i]) / 0.25) * 0.95; if (al < 0.05) return; const [x, y] = xy[i]; ctx.lineWidth = 4; ctx.strokeStyle = `rgba(${mx([252, 238, 229], [18, 28, 62])},${al * 0.88})`; ctx.strokeText(n.word, x + 9, y); ctx.fillStyle = `rgba(${mx([151, 63, 42], [255, 208, 190])},${al})`; ctx.fillText(n.word, x + 9, y); });
+    // area names: small tracked capitals just outside each branch, so nothing overlaps the nodes
+    ctx.font = `600 ${L.m ? 10 : 11.5}px Inter, system-ui, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = L.m ? '1.2px' : '1.8px';
+    N.forEach((n, i) => {
+      if (n.kind !== 'h') return; const fi = n.fi || []; const avg = fi.length ? fi.reduce((q, j) => q + ps[j], 0) / fi.length : ps[i]; const al = clamp((avg - 0.6) / 0.4); if (al <= 0) return;
+      const txt = AREAS[n.area][0].toUpperCase(); const cs = Math.cos(n.ang), sn = Math.sin(n.ang); const tw = ctx.measureText(txt).width;
+      const bx = L.gx + cs * L.R * 1.22, by = L.gy + sn * L.R * 1.22 + Math.sin(t * 0.8 + n.ph) * 1.2;
+      const lx = Math.max(8, Math.min(W - 8 - tw, cs > 0.3 ? bx : cs < -0.3 ? bx - tw : bx - tw / 2));
+      const dk = mx(n.col.map((c, k) => Math.round(lerp(c, [38, 48, 61][k], 0.32))), lighten(n.col, 0.55));
+      ctx.fillStyle = `rgba(${dk},${al * 0.95})`; ctx.fillText(txt, lx, by);
+    });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+    // sea in front, with the boat's reflection and soft waves
+    const sea = ctx.createLinearGradient(0, L.seaY, 0, H); sea.addColorStop(0, sky.seaT); sea.addColorStop(1, sky.seaB); ctx.fillStyle = sea; ctx.fillRect(0, L.seaY, W, H - L.seaY);
+    ctx.fillStyle = `rgba(${sky.glow},${lerp(0.55, 0.32, sky.d).toFixed(3)})`; for (let k = 0; k < 6; k++) { const gy = L.seaY + 8 + k * 9; const gw = L.iw * (0.5 - k * 0.06); ctx.beginPath(); ctx.roundRect(L.ix - gw / 2 + Math.sin(t * 0.9 + k) * 6, gy, gw, 2.5, 2); ctx.fill(); }
+    if (ba > 0.01) {
+      const bw = boatImg.c.width / dpr, bh = boatImg.c.height / dpr; const rot = Math.sin(t * 1.6) * 0.035;
+      ctx.save(); ctx.globalAlpha = ba * 0.18; ctx.translate(bx, L.seaY + 10); ctx.scale(1, -0.55); ctx.rotate(-rot); ctx.drawImage(boatImg.c, -bw / 2, -bh * 0.75, bw, bh); ctx.restore();
+      ctx.save(); ctx.globalAlpha = ba; ctx.translate(bx, by); ctx.rotate(rot); ctx.drawImage(boatImg.c, -bw / 2, -bh * 0.75, bw, bh); ctx.restore();
+      // wake
+      ctx.strokeStyle = `rgba(255,255,255,${0.7 * ba})`; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      for (let k = 1; k <= 3; k++) { const wx2 = bx - boatImg.s * (0.5 + k * 0.35); ctx.globalAlpha = 1 - k * 0.25; ctx.beginPath(); ctx.moveTo(wx2, L.seaY + 8 + bob * 0.5); ctx.quadraticCurveTo(wx2 - 8, L.seaY + 6, wx2 - 18, L.seaY + 9); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+    for (let k = 0; k < 3; k++) {
+      const y0 = L.seaY + 14 + k * ((H - L.seaY) / 3.2); ctx.strokeStyle = `rgba(255,255,255,${(0.55 - k * 0.12) * lerp(1, 0.45, sky.d)})`; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (let x = 0; x <= W; x += 14) { const y = y0 + Math.sin(x * 0.018 + t * (0.8 + k * 0.2) + k * 2) * (2 + k); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+  }
+
+  // clock that pauses when the map is off screen or the tab is hidden, so it resumes without a jump
+  let clock = 0, last = null, running = false, visible = true;
+  function loop(now) { if (!running) return; if (last !== null) clock += Math.min((now - last) / 1000, 0.05); last = now; frame(clock); requestAnimationFrame(loop); }
+  function start() { if (reduced || running || !visible || document.hidden) return; running = true; last = null; requestAnimationFrame(loop); }
+  function stop() { running = false; }
+  new ResizeObserver(() => { resize(); frame(clock); }).observe(stage);
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? start() : stop(); }).observe(stage);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  if (document.fonts) document.fonts.ready.then(() => frame(clock));
+  resize(); frame(0); start();
+})();
+</script>
+</body>
+</html>
